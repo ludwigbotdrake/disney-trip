@@ -11,11 +11,12 @@ function header() {
 }
 
 function signInView() {
+  setTimeout(mountGsiButton, 0);
   return el('main', null, [el('div', { class: 'center' }, [
     el('h2', { text: 'Sign in to see the plan' }),
-    el('p', { class: 'muted', text: 'Use the Google account the trip sheet is shared with. Nothing is stored on this site. It reads and saves the sheet directly.' }),
+    el('p', { class: 'muted', text: 'Use a Google account on the approved list. Signing in only shares your name and email address with this site. It does not give access to your files.' }),
     S.error ? el('p', { style: 'color:#9B1C1C;font-size:14px;margin:0', text: S.error }) : null,
-    el('button', { class: 'btn dark', onclick: signIn, disabled: !S.tokenClient, text: S.tokenClient ? 'Sign in with Google' : 'Loading…' })
+    S.gsiReady ? el('div', { id: 'gbtn', style: 'min-height:44px' }) : el('p', { class: 'muted', text: 'Loading…' })
   ])]);
 }
 
