@@ -129,7 +129,7 @@ function optionCard(o) {
       el('span', { class: 'meta' }, [
         el('span', { class: 'tag', style: 'background:' + k.bg + ';color:' + k.fg, text: catLabel(o.cat) }),
         el('span', null, [el('span', { class: 'dot', style: 'background:' + (PARK_COLOR[o.park] || '#9AA3B5') }), o.park]),
-        el('span', { text: cost ? money(cost) + ' for us' : (/service|dining|Snack/.test(o.cat) ? 'Price on menu' : 'Included') }),
+        el('span', { text: cost ? money(cost) + ' for us' : (o.cat === 'Shop' ? 'Prices vary' : /service|dining|Snack/.test(o.cat) ? 'Price on menu' : 'Included') }),
         o.h ? el('span', { class: 'tag', style: o.h > 36 ? 'background:#FFF1DB;color:#7A4500' : 'background:#E3F4E8;color:#1F6A34', text: (o.h > 36 ? 'Measure first · ' : 'Clear · ') + o.h + ' in' }) : null
       ])
     ])
