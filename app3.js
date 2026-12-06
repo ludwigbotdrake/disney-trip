@@ -125,9 +125,24 @@ function renderToast() {
   t.className = 'toast' + (S.toast.isErr ? ' err' : ''); t.textContent = S.toast.msg;
 }
 
+// While a detail panel is open, pin the page behind it so it cannot scroll.
+let lockedY = null;
+function setScrollLock(on, y) {
+  const b = document.body.style;
+  if (on && lockedY === null) {
+    lockedY = y;
+    b.position = 'fixed'; b.top = -lockedY + 'px'; b.left = '0'; b.right = '0';
+  } else if (!on && lockedY !== null) {
+    const y = lockedY; lockedY = null;
+    b.position = ''; b.top = ''; b.left = ''; b.right = '';
+    window.scrollTo(0, y);
+  }
+}
+
 function render() {
   const app = document.getElementById('app');
-  const y = window.scrollY;
+  const wasLocked = lockedY !== null;
+  const y = wasLocked ? lockedY : window.scrollY;
   const kids = [header()];
   if (!S.token || !S.data && !S.loading && S.error) kids.push(signInView());
   else if (S.loading || !S.data) kids.push(el('main', null, [el('div', { class: 'center' }, [el('p', { class: 'muted', text: 'Loading the plan…' })])]));
@@ -138,7 +153,14 @@ function render() {
     if (S.openPark) kids.push(parkSheet());
   }
   app.replaceChildren(...kids.filter(Boolean));
-  window.scrollTo(0, y);
+  const open = !!(S.data && (S.openId || S.openPark));
+  if (open) {
+    if (!wasLocked) setScrollLock(true, y);
+    else document.body.style.top = -y + 'px';
+  } else {
+    setScrollLock(false);
+    if (!wasLocked) window.scrollTo(0, y);
+  }
 }
 
 restoreToken();
