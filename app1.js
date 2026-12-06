@@ -1,8 +1,6 @@
 'use strict';
 const CLIENT_ID = '880615614103-so63t24ej0hoss6mqpmmd0q4it8c305t.apps.googleusercontent.com';
-const SHEET_ID = '1TB12SwRhk4-54U2K9UrwlN1RJlW2x0ZIGxkKwkEiSU8';
-const SCOPE = 'https://www.googleapis.com/auth/spreadsheets';
-const API = 'https://sheets.googleapis.com/v4/spreadsheets/' + SHEET_ID;
+const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwzdAa9Wg7cvByyfaQXvrQZsuTO4-mfGnE5xBUf5q5Cf21oLGW2p94LcQsS29gtl78n/exec';
 const PARK_DAYS = 4;
 
 const PARK_COLOR = { 'Magic Kingdom': '#2F5DA8', 'EPCOT': '#127C7C', 'Hollywood Studios': '#B8452A', 'Animal Kingdom': '#4A7A22', 'Buffer day': '#6B4FA0' };
@@ -22,7 +20,7 @@ const STATUS_COLOR = { Want: '#1F7A3A', Maybe: '#9A5B00', Skip: '#6B7385' };
 const STATUS_ORDER = { Want: 0, Maybe: 1, '': 2, Skip: 3 };
 
 const S = {
-  token: null, tokenExp: 0, tokenClient: null, loading: false, error: '',
+  token: null, tokenExp: 0, gsiReady: false, loading: false, error: '',
   view: 'parks', park: 'All', cat: 'All', status: 'All', sort: 'category', query: '', hideSkip: false,
   openId: null, openPark: null, toast: null,
   data: null
@@ -72,43 +70,55 @@ function toast(msg, isErr) {
 }
 
 // ---------- auth ----------
+// Google sign-in here only proves who you are. The site never gets access to your files.
+// The sheet program checks the proof and the approved list before it answers.
 function restoreToken() {
   try {
-    const t = JSON.parse(sessionStorage.getItem('dt_token') || 'null');
+    const t = JSON.parse(sessionStorage.getItem('dt_id') || 'null');
     if (t && t.exp > Date.now() + 60000) { S.token = t.token; S.tokenExp = t.exp; }
   } catch (e) {}
 }
+function tokenExp(jwt) {
+  try {
+    const p = JSON.parse(atob(jwt.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')));
+    return p.exp * 1000;
+  } catch (e) { return Date.now() + 50 * 60000; }
+}
 function initGsi() {
-  if (!window.google || !google.accounts || !google.accounts.oauth2) { setTimeout(initGsi, 200); return; }
-  S.tokenClient = google.accounts.oauth2.initTokenClient({
-    client_id: CLIENT_ID, scope: SCOPE,
+  if (!window.google || !google.accounts || !google.accounts.id) { setTimeout(initGsi, 200); return; }
+  google.accounts.id.initialize({
+    client_id: CLIENT_ID, auto_select: true,
     callback: r => {
-      if (r.error) { S.error = 'Sign-in did not finish. Please try again.'; render(); return; }
-      S.token = r.access_token; S.tokenExp = Date.now() + (r.expires_in - 60) * 1000;
-      try { sessionStorage.setItem('dt_token', JSON.stringify({ token: S.token, exp: S.tokenExp })); } catch (e) {}
+      if (!r || !r.credential) { S.error = 'Sign-in did not finish. Please try again.'; render(); return; }
+      S.token = r.credential; S.tokenExp = tokenExp(r.credential) - 60000;
+      try { sessionStorage.setItem('dt_id', JSON.stringify({ token: S.token, exp: S.tokenExp })); } catch (e) {}
       S.error = ''; load();
     }
   });
+  S.gsiReady = true;
   render();
 }
-function signIn() { if (S.tokenClient) S.tokenClient.requestAccessToken({ prompt: '' }); }
+function mountGsiButton() {
+  const box = document.getElementById('gbtn');
+  if (!box || !S.gsiReady || box.childElementCount) return;
+  google.accounts.id.renderButton(box, { theme: 'filled_black', size: 'large', shape: 'pill', text: 'signin_with' });
+}
+function clearToken() { S.token = null; try { sessionStorage.removeItem('dt_id'); } catch (e) {} }
 function signOut() {
-  if (S.token && window.google) google.accounts.oauth2.revoke(S.token, () => {});
-  S.token = null; S.data = null; try { sessionStorage.removeItem('dt_token'); } catch (e) {}
-  render();
+  if (window.google && google.accounts && google.accounts.id) google.accounts.id.disableAutoSelect();
+  clearToken(); S.data = null; render();
 }
 
-async function api(path, opts) {
-  if (!S.token || Date.now() > S.tokenExp) { S.token = null; S.error = 'Please sign in again.'; render(); throw new Error('auth'); }
-  const r = await fetch(API + path, Object.assign({}, opts, { headers: Object.assign({ Authorization: 'Bearer ' + S.token, 'Content-Type': 'application/json' }, (opts || {}).headers) }));
-  if (r.status === 401) { S.token = null; S.error = 'Your sign-in expired. Please sign in again.'; try { sessionStorage.removeItem('dt_token'); } catch (e) {} render(); throw new Error('auth'); }
-  if (r.status === 403 || r.status === 404) { S.error = 'This Google account cannot open the trip sheet. Sign in with an account the sheet is shared with.'; S.token = null; render(); throw new Error('access'); }
-  if (!r.ok) throw new Error('Google Sheets answered ' + r.status);
-  return r.json();
-}
-function getRanges(ranges) { return api('/values:batchGet?' + ranges.map(x => 'ranges=' + encodeURIComponent(x)).join('&')); }
-function putCell(a1, value) {
-  return api('/values/' + encodeURIComponent(a1) + '?valueInputOption=USER_ENTERED', { method: 'PUT', body: JSON.stringify({ values: [[value]] }) });
+async function call(body) {
+  if (!S.token || Date.now() > S.tokenExp) { clearToken(); S.error = 'Please sign in again.'; render(); throw new Error('auth'); }
+  let r;
+  try {
+    r = await fetch(SCRIPT_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(Object.assign({ idToken: S.token }, body)) });
+  } catch (e) { throw new Error('could not reach the sheet'); }
+  let j; try { j = await r.json(); } catch (e) { throw new Error('the sheet sent an unexpected answer'); }
+  if (j.ok) return j;
+  if (j.error === 'denied') { clearToken(); S.data = null; S.error = 'This Google account is not on the approved list, or the sign-in expired. Please sign in again.'; render(); throw new Error('access'); }
+  throw new Error(j.error || 'unknown problem');
 }
 
 // ---------- data ----------
@@ -120,8 +130,8 @@ function toObjects(values) {
 async function load() {
   S.loading = true; render();
   try {
-    const res = await getRanges(['Options!A1:ZZ', q('Parks and days') + '!A1:Z', q('Add-ons') + '!A1:Z', 'Outfits!A1:Z', 'Settings!A1:B']);
-    const [opt, parks, add, out, set] = res.valueRanges.map(v => toObjects(v.values));
+    const res = await call({ action: 'load' });
+    const [opt, parks, add, out, set] = ['Options', 'Parks and days', 'Add-ons', 'Outfits', 'Settings'].map(t => toObjects(res.data[t]));
     const settings = {}; set.list.forEach(r => { settings[r['Setting']] = r['Value']; });
     S.data = {
       adults: num(settings['Adults']) || 2, children: num(settings['Children']) || 0,
@@ -144,27 +154,10 @@ async function load() {
   }
 }
 
-// Find a row by matching key columns, then write one cell. Rows are looked up fresh each time,
+// The sheet program finds the row by its ID or key columns each time,
 // so sorting the sheet never sends a change to the wrong row.
-async function saveCell(tab, match, header, value) {
-  const res = await getRanges([q(tab) + '!A1:ZZ']);
-  const { head, list } = toObjects(res.valueRanges[0].values);
-  const col = head.indexOf(header);
-  if (col < 0) throw new Error('column ' + header + ' not found');
-  const row = list.find(r => Object.keys(match).every(k => r[k] === match[k]));
-  if (!row) throw new Error('row not found');
-  await putCell(q(tab) + '!' + colLetter(col) + row._row, value);
-}
-async function saveOption(id, header, value) {
-  const hdr = await getRanges(['Options!1:1']);
-  const head = (hdr.valueRanges[0].values || [[]])[0];
-  const idCol = head.indexOf('ID'), col = head.indexOf(header);
-  if (idCol < 0 || col < 0) throw new Error('column not found');
-  const ids = await getRanges(['Options!' + colLetter(idCol) + ':' + colLetter(idCol)]);
-  const rowIdx = (ids.valueRanges[0].values || []).findIndex(r => r[0] === id);
-  if (rowIdx < 1) throw new Error('row ' + id + ' not found');
-  await putCell('Options!' + colLetter(col) + (rowIdx + 1), value);
-}
+function saveCell(tab, match, header, value) { return call({ action: 'saveCell', tab, match, header, value }); }
+function saveOption(id, header, value) { return call({ action: 'saveOption', id, header, value }); }
 async function commit(apply, revert, saver) {
   apply(); render();
   try { await saver(); toast('Saved to the sheet'); }
