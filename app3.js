@@ -132,36 +132,15 @@ function setNavHeight() {
 }
 window.addEventListener('resize', setNavHeight);
 
-// Bottom pull: the phone's own bounce is switched off there, and only the items
-// stretch up and spring back. The top bounce is left to the phone.
+// Bottom bounce: when a touch starts with the list at its very end, nudge it back one
+// pixel. The iPhone then bounces the list itself, above the menu, instead of the whole page.
+// The top is left alone, so the page keeps its own bounce there.
 (function () {
-  const sc = document.getElementById('scroller'), app = document.getElementById('app');
-  const list = () => app.querySelector('main') || app;
-  let pullStart = null;
-  const atBottom = () => sc.scrollTop + sc.clientHeight >= sc.scrollHeight - 1;
-  const settle = () => {
-    const m = list();
-    if (pullStart === null && !m.style.transform) return;
-    pullStart = null;
-    m.style.transition = 'transform .35s cubic-bezier(.2,.8,.2,1)';
-    m.style.transform = '';
-  };
-  sc.addEventListener('touchstart', () => { pullStart = null; }, { passive: true });
-  sc.addEventListener('touchmove', e => {
-    const y = e.touches[0].clientY;
-    if (pullStart === null) {
-      if (!atBottom()) return;
-      pullStart = y;
-    }
-    const d = y - pullStart;
-    const m = list();
-    if (d >= 0) { pullStart = y; m.style.transform = ''; return; }
-    if (e.cancelable) e.preventDefault();
-    m.style.transition = 'none';
-    m.style.transform = 'translateY(' + Math.max(-140, d * 0.4) + 'px)';
-  }, { passive: false });
-  sc.addEventListener('touchend', settle);
-  sc.addEventListener('touchcancel', settle);
+  const sc = document.getElementById('scroller');
+  sc.addEventListener('touchstart', () => {
+    const max = sc.scrollHeight - sc.clientHeight;
+    if (max > 1 && sc.scrollTop >= max - 1) sc.scrollTop = max - 1;
+  }, { passive: true });
   // Touches outside the list, like on the bottom menu, never move the page.
   document.addEventListener('touchmove', e => {
     if (!sc.contains(e.target) && !e.target.closest('.sheet') && e.cancelable) e.preventDefault();
