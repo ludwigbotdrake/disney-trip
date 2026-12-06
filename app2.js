@@ -83,11 +83,11 @@ function optionsView() {
     el('div', { class: 'chips' }, ['All'].concat(CATS).map(c => el('button', { class: 'chip', 'aria-pressed': String(S.cat === c), onclick: () => { S.cat = c; render(); }, text: c }))),
     list
   ]);
-  setTimeout(renderList, 0);
+  renderList(list);
   return view;
 }
-function renderList() {
-  const list = document.getElementById('list'); if (!list) return;
+function renderList(target) {
+  const list = target || document.getElementById('list'); if (!list) return;
   const rows = filteredOptions();
   list.replaceChildren(
     el('div', { style: 'display:flex;justify-content:space-between;align-items:center;font-size:13px;color:#4A5568' }, [
