@@ -1,10 +1,10 @@
 *{box-sizing:border-box}
 :root{color-scheme:light dark}
 html,body{margin:0}
-html{height:100%;background:#172033}
+html{height:100%;background:#172033 linear-gradient(#172033 50%,#F5F6FA 50%)}
 body{min-height:100%}
 body{color:#172033;font-family:Inter,system-ui,sans-serif;-webkit-text-size-adjust:100%}
-#app{max-width:720px;margin:0 auto;min-height:100vh;background:#F5F6FA;box-shadow:0 0 0 100vmax #F5F6FA;clip-path:inset(0 -100vmax);display:flex;flex-direction:column}
+#app{max-width:720px;margin:0 auto;min-height:100vh;background:linear-gradient(#172033 0 56px,#F5F6FA 56px);box-shadow:0 0 0 100vmax #F5F6FA;clip-path:inset(0 -100vmax);display:flex;flex-direction:column}
 header{background:#172033;color:#fff;padding:18px 20px 12px;display:flex;justify-content:space-between;align-items:flex-end;gap:12px;position:sticky;top:0;z-index:5}
 h1{margin:0;font-family:Fredoka,sans-serif;font-size:24px;font-weight:600}
 h2{margin:0;font-family:Fredoka,sans-serif;font-size:20px;font-weight:600}
@@ -44,9 +44,9 @@ nav button[aria-current=page]{background:#E8EEF9;color:#1d4f9a}
 .muted{font-size:13px;color:#4A5568}
 a{color:#1d4f9a}
 @media (prefers-color-scheme:dark){
-html{background:#0A0E18}
+html{background:#0A0E18 linear-gradient(#0A0E18 50%,#0F1420 50%)}
 body{color:#E8ECF4}
-#app{background:#0F1420;box-shadow:0 0 0 100vmax #0F1420}
+#app{background:linear-gradient(#0A0E18 0 56px,#0F1420 56px);box-shadow:0 0 0 100vmax #0F1420}
 header{background:#0A0E18}
 .card{background:#1A2130;box-shadow:0 1px 3px rgba(0,0,0,.5)}
 .btn{background:#262F42;color:#E8ECF4}
