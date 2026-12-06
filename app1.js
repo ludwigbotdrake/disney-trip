@@ -56,6 +56,8 @@ function colLetter(i) { let s = ''; i++; while (i > 0) { const m = (i - 1) % 26;
 function q(tab) { return "'" + tab.replace(/'/g, "''") + "'"; }
 function safeUrl(u) { return /^https:\/\//.test(u || '') ? u : null; }
 function catMeta(c) { return CAT[c] || OTHER_CAT; }
+// Display a category with each word capitalized. The sheet keeps its own spelling.
+function catLabel(c) { return String(c || '').replace(/\b[a-z]/g, m => m.toUpperCase()); }
 function partyCost(o) { const d = S.data; return o.adult * d.adults + o.child * d.children; }
 function fmtDate(iso) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(iso || '')) return iso || '';
