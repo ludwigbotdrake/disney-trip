@@ -80,7 +80,12 @@ function optionsView() {
       select('Sort by', S.sort, [['category', 'Category'], ['name', 'Name'], ['park', 'Park'], ['costLow', 'Cost, low to high'], ['costHigh', 'Cost, high to low'], ['height', 'Height minimum'], ['status', 'Status']], v => { S.sort = v; render(); }),
       select('Status', S.status, [['All', 'All'], ['Want', 'Want'], ['Maybe', 'Maybe'], ['Skip', 'Skip'], ['Undecided', 'Undecided']], v => { S.status = v; render(); })
     ]),
-    el('div', { class: 'chips' }, ['All'].concat(CATS).map(c => el('button', { class: 'chip', 'aria-pressed': String(S.cat === c), onclick: () => { S.cat = c; render(); }, text: c }))),
+    el('div', { class: 'chips' }, ['All'].concat(CATS).map(c => el('button', { class: 'chip', 'data-cat': c, 'aria-pressed': String(S.cat === c), onclick: e => {
+      // Update only the buttons and the list, so the row of category buttons keeps its scroll position.
+      S.cat = c;
+      e.currentTarget.parentNode.querySelectorAll('.chip').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.cat === c)));
+      renderList();
+    }, text: catLabel(c) }))),
     list
   ]);
   renderList(list);
@@ -107,7 +112,7 @@ function optionCard(o) {
       el('span', { style: 'display:flex;justify-content:space-between;gap:8px;align-items:flex-start' }, [
         el('span', { style: 'font-weight:600;font-size:15px;line-height:1.3', text: o.name }), statusPill(o.status)]),
       el('span', { class: 'meta' }, [
-        el('span', { class: 'tag', style: 'background:' + k.bg + ';color:' + k.fg, text: o.cat }),
+        el('span', { class: 'tag', style: 'background:' + k.bg + ';color:' + k.fg, text: catLabel(o.cat) }),
         el('span', null, [el('span', { class: 'dot', style: 'background:' + (PARK_COLOR[o.park] || '#9AA3B5') }), o.park]),
         el('span', { text: cost ? money(cost) + ' for us' : (/service|dining|Snack/.test(o.cat) ? 'Price on menu' : 'Included') }),
         o.h ? el('span', { class: 'tag', style: o.h > 36 ? 'background:#FFF1DB;color:#7A4500' : 'background:#E3F4E8;color:#1F6A34', text: (o.h > 36 ? 'Measure first · ' : 'Clear · ') + o.h + ' in' }) : null
