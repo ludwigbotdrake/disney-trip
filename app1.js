@@ -13,9 +13,34 @@ const CAT = {
   'Table service': { bg: '#FFF5D1', fg: '#6E5200', d: 'M7 3v18 M4.5 3v5a2.5 2.5 0 0 0 5 0V3 M17 21V3c-2.4 1.6-3 5-3 8h3' },
   'Quick service': { bg: '#E5F4EA', fg: '#1F6A34', d: 'M5.5 8h13l-1.2 12.5H6.7z M9 8V6.5a3 3 0 0 1 6 0V8' },
   'Snack': { bg: '#FBE7F3', fg: '#982A69', d: 'M7.5 10a4.5 4.5 0 0 1 9 0 M6.5 10h11L12 21z' },
-  'Experience': { bg: '#E3F3F3', fg: '#0F6464', d: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z M15.5 8.5l-2 5-5 2 2-5z' }, 'Shop': { bg: '#ECEBFB', fg: '#4338A0', d: 'M3.5 12.5V4h8.5l8.5 8.5-8 8z M8 8.5h.01' }
+  'Experience': { bg: '#E3F3F3', fg: '#0F6464', d: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z M15.5 8.5l-2 5-5 2 2-5z' },
+  'Shop': { bg: '#ECEBFB', fg: '#4338A0', d: 'M3.5 12.5V4h8.5l8.5 8.5-8 8z M8 8.5h.01' }
 };
 const OTHER_CAT = { bg: '#EDF0F5', fg: '#4A5568', d: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z' };
+// ---------- dark mode ----------
+// Follows the phone's dark mode setting. Inline colors are swapped through these maps.
+const DARK_MQ = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+function isDark() { return !!(DARK_MQ && DARK_MQ.matches); }
+const DARK_BG = { '#EDF0F5': '#2A3142', '#172033': '#3B5A9A', '#FFF1DB': '#3D2E14', '#E3F4E8': '#173524',
+  '#E6EEFB': '#1E2B45', '#F3E8FA': '#2E2238', '#FCE8EC': '#3A1F27', '#FFEFDD': '#3A2A17', '#FFF5D1': '#36301A',
+  '#E5F4EA': '#1B3324', '#FBE7F3': '#3A1E30', '#E3F3F3': '#173434', '#ECEBFB': '#25234A' };
+const DARK_FG = { '#4A5568': '#A9B3C7', '#172033': '#E8ECF4', '#7A4500': '#F0C27A', '#1F6A34': '#8FD9A8',
+  '#1D4F9A': '#8FB4F0', '#6E2C8A': '#CFA2E6', '#A02443': '#F29AAE', '#8A4600': '#F2B070', '#6E5200': '#E8CF6E',
+  '#982A69': '#EFA0CC', '#0F6464': '#7FD6D6', '#4338A0': '#B3AEF2', '#6B7385': '#9AA3B5', '#9B1C1C': '#F28B8B' };
+const DARK_LINE = { '#EDF0F5': '#2E3647' };
+function themeStyle(s) {
+  if (!isDark()) return s;
+  return s.replace(/(background|color)\s*:\s*(#[0-9a-fA-F]{6})/g, (m, p, c) => {
+    const v = (p === 'background' ? DARK_BG : DARK_FG)[c.toUpperCase()];
+    return v ? p + ':' + v : m;
+  }).replace(/solid (#[0-9a-fA-F]{6})/g, (m, c) => DARK_LINE[c.toUpperCase()] ? 'solid ' + DARK_LINE[c.toUpperCase()] : m);
+}
+function themeColor(c) { return isDark() ? (DARK_FG[String(c).toUpperCase()] || c) : c; }
+if (DARK_MQ) {
+  const redraw = () => { if (typeof render === 'function') render(); };
+  if (DARK_MQ.addEventListener) DARK_MQ.addEventListener('change', redraw); else if (DARK_MQ.addListener) DARK_MQ.addListener(redraw);
+}
+
 const STATUS_COLOR = { Want: '#1F7A3A', Maybe: '#9A5B00', Skip: '#6B7385' };
 const STATUS_ORDER = { Want: 0, Maybe: 1, '': 2, Skip: 3 };
 
@@ -32,7 +57,7 @@ function el(tag, attrs, kids) {
   if (attrs) for (const k in attrs) {
     const v = attrs[k];
     if (v == null || v === false) continue;
-    if (k === 'style') n.style.cssText = v;
+    if (k === 'style') n.style.cssText = themeStyle(v);
     else if (k.startsWith('on')) n.addEventListener(k.slice(2).toLowerCase(), v);
     else if (k === 'text') n.textContent = v;
     else if (k === 'value') n.value = v;
@@ -46,7 +71,7 @@ function icon(d, color, size) {
   const s = document.createElementNS(ns, 'svg');
   s.setAttribute('width', size || 24); s.setAttribute('height', size || 24); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('aria-hidden', 'true');
   const p = document.createElementNS(ns, 'path');
-  p.setAttribute('d', d); p.setAttribute('fill', 'none'); p.setAttribute('stroke', color); p.setAttribute('stroke-width', '1.8');
+  p.setAttribute('d', d); p.setAttribute('fill', 'none'); p.setAttribute('stroke', themeColor(color)); p.setAttribute('stroke-width', '1.8');
   p.setAttribute('stroke-linecap', 'round'); p.setAttribute('stroke-linejoin', 'round');
   s.appendChild(p); return s;
 }
@@ -172,3 +197,4 @@ function setOption(o, field, header, value) {
   const old = o[field];
   commit(() => { o[field] = value; }, () => { o[field] = old; }, () => saveOption(o.id, header, value));
 }
+
