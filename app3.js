@@ -143,8 +143,6 @@ function render() {
   const app = document.getElementById('app');
   const wasLocked = lockedY !== null;
   const y = wasLocked ? lockedY : window.scrollY;
-  const oldChips = app.querySelector('.chips');
-  if (oldChips) S.chipX = oldChips.scrollLeft;
   const kids = [header()];
   if (!S.token || !S.data && !S.loading && S.error) kids.push(signInView());
   else if (S.loading || !S.data) kids.push(el('main', null, [el('div', { class: 'center' }, [el('p', { class: 'muted', text: 'Loading the plan…' })])]));
@@ -156,7 +154,11 @@ function render() {
   }
   app.replaceChildren(...kids.filter(Boolean));
   const newChips = app.querySelector('.chips');
-  if (newChips && S.chipX) newChips.scrollLeft = S.chipX;
+  if (newChips && S.chipX) {
+    const x = S.chipX;
+    newChips.scrollLeft = x;
+    requestAnimationFrame(() => { newChips.scrollLeft = x; S.chipX = x; });
+  }
   const open = !!(S.data && (S.openId || S.openPark));
   if (open) {
     if (!wasLocked) setScrollLock(true, y);
