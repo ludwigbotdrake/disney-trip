@@ -16,7 +16,7 @@ function detailSheet() {
       ]),
       o.desc ? el('p', { style: 'margin:0;font-size:14px;line-height:1.45', text: o.desc }) : null,
       el('div', { class: 'grid2' }, [
-        el('div', { class: 'fact' }, ['Cost for us', el('b', { text: cost ? money(cost) : 'See menu or included' })]),
+        el('div', { class: 'fact' }, ['Cost for us', el('b', { text: cost ? money(cost) : (o.cat === 'Shop' ? 'Prices vary' : 'See menu or included') })]),
         el('div', { class: 'fact' }, ['Height', el('b', { text: o.h ? o.h + ' in, ' + (o.h > 36 ? 'measure first' : 'clear') : 'No minimum' })]),
         el('div', { class: 'fact' }, ['Reservation', el('b', { text: o.res === 'Yes' ? 'Book ' + (fmtDate(o.book) || 'ahead') : 'Not needed' })]),
         el('div', { class: 'fact' }, ['Characters', el('b', { text: o.chars || 'None listed' })])
