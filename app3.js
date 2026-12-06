@@ -9,7 +9,7 @@ function detailSheet() {
       el('div', { style: 'display:flex;gap:10px;align-items:flex-start' }, [
         el('span', { class: 'tile', style: 'background:' + k.bg }, [icon(k.d, k.fg)]),
         el('div', { style: 'flex:1;display:flex;flex-direction:column;gap:4px' }, [
-          el('span', { style: 'font-size:12px;color:#4A5568' }, [el('span', { class: 'dot', style: 'background:' + (PARK_COLOR[o.park] || '#9AA3B5') }), o.park + ' · ' + o.cat]),
+          el('span', { style: 'font-size:12px;color:#4A5568' }, [el('span', { class: 'dot', style: 'background:' + (PARK_COLOR[o.park] || '#9AA3B5') }), o.park + ' · ' + catLabel(o.cat)]),
           el('span', { style: 'font-family:Fredoka,sans-serif;font-size:22px;font-weight:600;line-height:1.2', text: o.name })
         ]),
         el('button', { class: 'btn', 'aria-label': 'Close', onclick: close, style: 'width:44px;padding:0' }, [icon('M6 6l12 12M18 6L6 18', '#172033', 18)])
