@@ -1,8 +1,9 @@
 *{box-sizing:border-box}
 :root{color-scheme:light dark}
-html,body{margin:0;height:100%;background:#172033}
+html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;background:#172033}
+#scroller{height:100%;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain;background:linear-gradient(#172033 50%,#F5F6FA 50%)}
 body{color:#172033;font-family:Inter,system-ui,sans-serif;-webkit-text-size-adjust:100%}
-#app{max-width:720px;margin:0 auto;min-height:100vh;background:#F5F6FA;box-shadow:0 0 0 100vmax #F5F6FA;clip-path:inset(0 -100vmax);display:flex;flex-direction:column}
+#app{max-width:720px;margin:0 auto;min-height:100%;background:#F5F6FA;box-shadow:0 0 0 100vmax #F5F6FA;clip-path:inset(0 -100vmax);display:flex;flex-direction:column}
 header{background:#172033;color:#fff;padding:18px 20px 12px;display:flex;justify-content:space-between;align-items:flex-end;gap:12px;position:sticky;top:0;z-index:5}
 h1{margin:0;font-family:Fredoka,sans-serif;font-size:24px;font-weight:600}
 h2{margin:0;font-family:Fredoka,sans-serif;font-size:20px;font-weight:600}
@@ -32,7 +33,7 @@ nav .in{max-width:720px;margin:0 auto;display:grid;grid-template-columns:repeat(
 nav button{border:0;background:transparent;cursor:pointer;font-size:13px;font-weight:600;padding:12px 4px;border-radius:10px;color:#4A5568}
 nav button[aria-current=page]{background:#E8EEF9;color:#1d4f9a}
 .overlay{position:fixed;inset:0;background:rgba(23,32,51,.45);display:flex;align-items:flex-end;justify-content:center;z-index:10}
-.sheet{background:#fff;width:100%;max-width:720px;max-height:88%;overflow-y:auto;border-radius:20px 20px 0 0;padding:18px 18px calc(28px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px}
+.sheet{overscroll-behavior:contain;background:#fff;width:100%;max-width:720px;max-height:88%;overflow-y:auto;border-radius:20px 20px 0 0;padding:18px 18px calc(28px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px}
 .fact{background:#F5F6FA;border-radius:10px;padding:10px;font-size:13px}
 .fact b{display:block;margin-top:2px}
 .seg{display:grid;gap:6px}
@@ -43,6 +44,7 @@ nav button[aria-current=page]{background:#E8EEF9;color:#1d4f9a}
 a{color:#1d4f9a}
 @media (prefers-color-scheme:dark){
 html,body{background:#0A0E18}
+#scroller{background:linear-gradient(#0A0E18 50%,#0F1420 50%)}
 body{color:#E8ECF4}
 #app{background:#0F1420;box-shadow:0 0 0 100vmax #0F1420}
 header{background:#0A0E18}
