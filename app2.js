@@ -95,7 +95,7 @@ function optionsView() {
       select('Sort by', S.sort, [['category', 'Category'], ['name', 'Name'], ['park', 'Park'], ['costLow', 'Cost, low to high'], ['costHigh', 'Cost, high to low'], ['height', 'Height minimum'], ['status', 'Status']], v => { S.sort = v; render(); }),
       select('Status', S.status, [['All', 'All'], ['Want', 'Want'], ['Maybe', 'Maybe'], ['Skip', 'Skip'], ['Undecided', 'Undecided']], v => { S.status = v; render(); })
     ]),
-    el('div', { class: 'chips' }, ['All'].concat(CATS).map(c => el('button', { class: 'chip', 'data-cat': c, 'aria-pressed': String(S.cat === c), onclick: e => {
+    el('div', { class: 'chips', onscroll: e => { S.chipX = e.currentTarget.scrollLeft; } }, ['All'].concat(CATS).map(c => el('button', { class: 'chip', 'data-cat': c, 'aria-pressed': String(S.cat === c), onclick: e => {
       // Update only the buttons and the list, so the row of category buttons keeps its scroll position.
       S.cat = c;
       e.currentTarget.parentNode.querySelectorAll('.chip').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.cat === c)));
