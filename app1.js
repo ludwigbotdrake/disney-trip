@@ -4,7 +4,7 @@ const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwzdAa9Wg7cvByyfaQXv
 const PARK_DAYS = 4;
 
 const PARK_COLOR = { 'Magic Kingdom': '#2F5DA8', 'EPCOT': '#127C7C', 'Hollywood Studios': '#B8452A', 'Animal Kingdom': '#4A7A22', 'Buffer day': '#6B4FA0' };
-const CATS = ['Ride', 'Show', 'Character meet', 'Character dining', 'Table service', 'Quick service', 'Snack', 'Experience'];
+const CATS = ['Ride', 'Show', 'Character meet', 'Character dining', 'Table service', 'Quick service', 'Snack', 'Experience', 'Shop'];
 const CAT = {
   'Ride': { bg: '#E6EEFB', fg: '#1D4F9A', d: 'M3 18c2.5-8 5.5-11 8-6s5.5 2 10-7 M3 18h18 M7 18v-3.5 M12 18v-5 M17 18v-8.5' },
   'Show': { bg: '#F3E8FA', fg: '#6E2C8A', d: 'M12 3.5l2.5 5.2 5.7.7-4.2 3.9 1.1 5.6L12 16.1l-5.1 2.8 1.1-5.6-4.2-3.9 5.7-.7z' },
@@ -13,7 +13,7 @@ const CAT = {
   'Table service': { bg: '#FFF5D1', fg: '#6E5200', d: 'M7 3v18 M4.5 3v5a2.5 2.5 0 0 0 5 0V3 M17 21V3c-2.4 1.6-3 5-3 8h3' },
   'Quick service': { bg: '#E5F4EA', fg: '#1F6A34', d: 'M5.5 8h13l-1.2 12.5H6.7z M9 8V6.5a3 3 0 0 1 6 0V8' },
   'Snack': { bg: '#FBE7F3', fg: '#982A69', d: 'M7.5 10a4.5 4.5 0 0 1 9 0 M6.5 10h11L12 21z' },
-  'Experience': { bg: '#E3F3F3', fg: '#0F6464', d: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z M15.5 8.5l-2 5-5 2 2-5z' }
+  'Experience': { bg: '#E3F3F3', fg: '#0F6464', d: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z M15.5 8.5l-2 5-5 2 2-5z' }, 'Shop': { bg: '#ECEBFB', fg: '#4338A0', d: 'M3.5 12.5V4h8.5l8.5 8.5-8 8z M8 8.5h.01' }
 };
 const OTHER_CAT = { bg: '#EDF0F5', fg: '#4A5568', d: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z' };
 const STATUS_COLOR = { Want: '#1F7A3A', Maybe: '#9A5B00', Skip: '#6B7385' };
