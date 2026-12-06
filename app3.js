@@ -125,20 +125,30 @@ function renderToast() {
   t.className = 'toast' + (S.toast.isErr ? ' err' : ''); t.textContent = S.toast.msg;
 }
 
+// The scrolling area ends at the top of the bottom menu, so items never slide over it.
+function setNavHeight() {
+  const nav = document.querySelector('#fixed nav');
+  document.documentElement.style.setProperty('--nav-h', (nav ? nav.offsetHeight : 0) + 'px');
+}
+window.addEventListener('resize', setNavHeight);
+
 function render() {
   const app = document.getElementById('app');
   const sc = document.getElementById('scroller');
   const y = sc.scrollTop;
-  const kids = [header()];
+  const kids = [header()], top = [];
   if (!S.token || !S.data && !S.loading && S.error) kids.push(signInView());
   else if (S.loading || !S.data) kids.push(el('main', null, [el('div', { class: 'center' }, [el('p', { class: 'muted', text: 'Loading the plan…' })])]));
   else {
     kids.push({ parks: parksView, options: optionsView, addons: addonsView, budget: budgetView }[S.view]());
-    kids.push(navBar());
-    if (S.openId) kids.push(detailSheet());
-    if (S.openPark) kids.push(parkSheet());
+    top.push(navBar());
+    if (S.openId) top.push(detailSheet());
+    if (S.openPark) top.push(parkSheet());
   }
   app.replaceChildren(...kids.filter(Boolean));
+  // The menu and panels sit outside the scrolling area so iPhones keep them in place.
+  document.getElementById('fixed').replaceChildren(...top.filter(Boolean));
+  setNavHeight();
   const newChips = app.querySelector('.chips');
   if (newChips && S.chipX) {
     const x = S.chipX;
