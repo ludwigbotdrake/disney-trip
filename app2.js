@@ -20,9 +20,24 @@ function signInView() {
   ])]);
 }
 
+// Arrival day first, departure day last. Days with a planned date go between them in date order,
+// then days without a date, in the order the sheet lists them.
+function parkOrderRank(p) {
+  const n = (p['Park or day'] || '').toLowerCase();
+  if (n.includes('arriv')) return 0;
+  if (n.includes('depart')) return 3;
+  return p['Planned date'] ? 1 : 2;
+}
+function sortedParks() {
+  return S.data.parks.map((p, i) => ({ p, i })).sort((a, b) =>
+    parkOrderRank(a.p) - parkOrderRank(b.p) ||
+    (a.p['Planned date'] || '').localeCompare(b.p['Planned date'] || '') ||
+    a.i - b.i).map(x => x.p);
+}
+
 function parksView() {
   const d = S.data;
-  const cards = d.parks.map(p => {
+  const cards = sortedParks().map(p => {
     const name = p['Park or day'];
     const its = d.options.filter(o => o.park === name);
     const w = its.filter(o => o.status === 'Want').length, m = its.filter(o => o.status === 'Maybe').length;
