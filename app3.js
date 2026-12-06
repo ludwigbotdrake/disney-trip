@@ -115,7 +115,7 @@ function budgetView() {
 function navBar() {
   const tabs = [['parks', 'Parks'], ['options', 'Options'], ['addons', 'Add-ons'], ['budget', 'Budget']];
   return el('nav', { 'aria-label': 'Views' }, [el('div', { class: 'in' }, tabs.map(([v, l]) =>
-    el('button', { 'aria-current': S.view === v ? 'page' : 'false', onclick: () => { S.view = v; S.openId = null; S.openPark = null; render(); window.scrollTo(0, 0); }, text: l })))]);
+    el('button', { 'aria-current': S.view === v ? 'page' : 'false', onclick: () => { S.view = v; S.openId = null; S.openPark = null; render(); document.getElementById('scroller').scrollTop = 0; }, text: l })))]);
 }
 
 function renderToast() {
@@ -125,24 +125,10 @@ function renderToast() {
   t.className = 'toast' + (S.toast.isErr ? ' err' : ''); t.textContent = S.toast.msg;
 }
 
-// While a detail panel is open, pin the page behind it so it cannot scroll.
-let lockedY = null;
-function setScrollLock(on, y) {
-  const b = document.body.style;
-  if (on && lockedY === null) {
-    lockedY = y;
-    b.position = 'fixed'; b.top = -lockedY + 'px'; b.left = '0'; b.right = '0';
-  } else if (!on && lockedY !== null) {
-    const y = lockedY; lockedY = null;
-    b.position = ''; b.top = ''; b.left = ''; b.right = '';
-    window.scrollTo(0, y);
-  }
-}
-
 function render() {
   const app = document.getElementById('app');
-  const wasLocked = lockedY !== null;
-  const y = wasLocked ? lockedY : window.scrollY;
+  const sc = document.getElementById('scroller');
+  const y = sc.scrollTop;
   const kids = [header()];
   if (!S.token || !S.data && !S.loading && S.error) kids.push(signInView());
   else if (S.loading || !S.data) kids.push(el('main', null, [el('div', { class: 'center' }, [el('p', { class: 'muted', text: 'Loading the plan…' })])]));
@@ -159,14 +145,9 @@ function render() {
     newChips.scrollLeft = x;
     requestAnimationFrame(() => { newChips.scrollLeft = x; S.chipX = x; });
   }
-  const open = !!(S.data && (S.openId || S.openPark));
-  if (open) {
-    if (!wasLocked) setScrollLock(true, y);
-    else document.body.style.top = -y + 'px';
-  } else {
-    setScrollLock(false);
-    if (!wasLocked) window.scrollTo(0, y);
-  }
+  // While a detail panel is open, the list behind it cannot scroll.
+  sc.style.overflowY = (S.data && (S.openId || S.openPark)) ? 'hidden' : '';
+  sc.scrollTop = y;
 }
 
 restoreToken();
